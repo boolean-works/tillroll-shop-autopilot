@@ -7,7 +7,7 @@ Tillroll: Shopify App for Product Copy, Stock Sync and Cart Recovery
 Designed and built it end to end: Shopify app, AI copy checks, stock sync rules, consent, webhooks
 
 **Project description** (≤600)
-An embedded Shopify app that takes admin off a small shop. Descriptions are drafted in the brand voice, and unbacked claims like "eco-friendly" or "handmade" are flagged; nothing publishes until a person approves a word diff. Stock syncs with a market stall's sheet, and oversells and typos are held for a decision. Basket reminders go by email or WhatsApp only with consent. On the sandbox shop: 11 unbacked claims found, 20 SKUs synced with 3 held, 9 reminders blocked for missing consent. Next.js 16, Polaris web components, Claude (optional).
+An embedded Shopify app that takes admin off a small shop. Descriptions are drafted in the brand voice, and unbacked claims like "eco-friendly" or "handmade" are flagged; nothing publishes until a person approves a word diff. Stock syncs with a market stall's sheet, and oversells and typos are held for a decision. Basket reminders go by email or WhatsApp only with consent. On the sandbox shop: 11 unbacked claims found in today's copy, 9 stock counts updated and 3 held, 9 planned reminders blocked for lack of consent. Next.js 16, Polaris web components, Claude (optional).
 
 **Skills** (5)
 Shopify App Development · Next.js · TypeScript · Ecommerce Automation · Claude
