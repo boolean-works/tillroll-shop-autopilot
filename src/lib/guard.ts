@@ -22,12 +22,19 @@ export const HOUR = 3_600_000
 export const DAY = 24 * HOUR
 export const LIMITS = { describe: [120, HOUR], claude: [30, DAY], publish: [240, HOUR], sync: [120, HOUR], recovery: [240, HOUR], webhook: [600, HOUR], webhookDemo: [120, HOUR], admin: [30, HOUR] } as const
 
+/** Seconds until enough counted requests leave the window for the next one to pass. */
+function retryAfterSeconds(key: string, max: number, windowMs: number): number {
+  const list = hits.get(key) ?? []
+  const oldest = list[Math.max(0, list.length - max)] ?? Date.now()
+  return Math.max(1, Math.ceil((oldest + windowMs - Date.now()) / 1000))
+}
+
 export function limited(req: Request, name: keyof typeof LIMITS, cost = 1): Response | null {
   const [max, win] = LIMITS[name]
   const key = `${name}:${clientIp(req)}`
   for (let i = 0; i < cost - 1; i++) overLimit(key, max, win)
   if (!overLimit(key, max, win)) return null
-  return json({ error: "Too many requests from this address. Try again later." }, 429, { "retry-after": String(Math.ceil(win / 1000 / 60)) })
+  return json({ error: "Too many requests from this address. Try again later." }, 429, { "retry-after": String(retryAfterSeconds(key, max, win)) })
 }
 
 export async function readBody(req: Request, maxBytes = 256_000): Promise<string | Response> {
