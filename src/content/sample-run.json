@@ -1,0 +1,52 @@
+{
+  "measured": "2026-12-24",
+  "how": "scripts/sample-run.ts runs the real engine over the sandbox shop (24 products, the stall's stock sheet, 8 abandoned checkouts). We wrote the catalogue, stock figures and checkouts to exercise each rule.",
+  "descriptions": {
+    "products": 24,
+    "emptyToday": 7,
+    "flaggedToday": 5,
+    "unbackedClaimsToday": 11,
+    "templateDraftsPassing": 24,
+    "medianNewWords": 99,
+    "draftMs": 0.002
+  },
+  "stock": {
+    "skusOnSheet": 24,
+    "badRows": 1,
+    "inSync": 11,
+    "copied": 6,
+    "merged": 3,
+    "review": 3,
+    "unmatched": 2,
+    "reviewReasons": [
+      {
+        "sku": "PP-BRD-OAK",
+        "why": "Both sides went up (Shopify +4, stall +4). Was one delivery entered twice?"
+      },
+      {
+        "sku": "PP-GLS-TUM",
+        "why": "Since the last sync the stall sheet moved +63, more than 25 units. Possibly a typo, so a person checks it."
+      },
+      {
+        "sku": "PP-LGT-RAT",
+        "why": "Oversold by 1: Shopify -1 and the stall -2 from 2. Contact the later buyer."
+      }
+    ],
+    "lowStock": {
+      "out": 0,
+      "low": 4,
+      "watch": 1
+    }
+  },
+  "recovery": {
+    "checkouts": 8,
+    "messagesPlanned": 24,
+    "due": 3,
+    "scheduled": 5,
+    "sent": 3,
+    "blockedNoConsent": 9,
+    "skipped": 4,
+    "heldForQuietHours": 1,
+    "movedForDailyCap": 4
+  }
+}

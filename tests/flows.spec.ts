@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test"
+import { ready } from "./helpers"
+
+test.describe.configure({ mode: "serial" })
+
+test("descriptions: draft, review, approve and publish to the sandbox", async ({ page }) => {
+  await ready(page, "/descriptions")
+  await page.getByRole("button", { name: "Select the 12 that need work" }).click()
+  await page.getByRole("button", { name: "Write 12 drafts" }).click()
+  await expect(page.getByText(/12 drafts ready to review\. Nothing has been published\./)).toBeVisible()
+  await expect(page.getByText("To review").first()).toBeVisible()
+  await page.getByRole("button", { name: "Review Stoneware serving bowl" }).click()
+  await expect(page.getByText(/Today's description has \d+ problems/)).toBeVisible()
+  await expect(page.getByTestId("diff").locator("del").first()).toBeVisible()
+  await expect(page.getByText("Checks passed")).toBeVisible()
+  // An unbacked claim typed in blocks approval.
+  const box = page.getByLabel("Description (blank line between paragraphs)")
+  const original = await box.inputValue()
+  await box.fill(`${original} Eco-friendly too.`)
+  await expect(page.getByText("Fix these before approving")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Approve this draft" })).toBeDisabled()
+  await box.fill(original)
+  await page.getByRole("button", { name: "Approve this draft" }).click()
+  await page.getByRole("button", { name: "Publish to the sandbox catalogue" }).click()
+  await expect(page.getByText("Published to the sandbox catalogue", { exact: true })).toBeVisible()
+  await expect(page.getByLabel("The HTML that would be sent to Shopify")).toContainText("<p>A stoneware serving bowl")
+  await expect(page.getByText("Published (sandbox)")).toBeVisible()
+})
+
+test("stock: plan, decide one review, apply, and the rest is held", async ({ page }) => {
+  await ready(page, "/stock")
+  await page.getByRole("button", { name: "Reset the demo" }).click()
+  await page.getByRole("button", { name: "Plan the sync" }).click()
+  await expect(page.getByText("Needs you: 3")).toBeVisible()
+  await expect(page.getByText("Line 26: No SKU.")).toBeVisible()
+  await page.getByRole("button", { name: /Use the suggestion \(0\) for Rattan pendant shade/ }).click()
+  await page.getByRole("button", { name: "Apply the sync (1 of 3 decided)" }).click()
+  await expect(page.getByText(/Held back for a decision: PP-BRD-OAK, PP-GLS-TUM\./)).toBeVisible()
+  await page.getByRole("button", { name: "Plan the sync" }).click()
+  await expect(page.getByText("Needs you: 2")).toBeVisible()
+  await expect(page.getByText("In sync: 21")).toBeVisible()
+})
+
+test("stock: upload a CSV through the drop zone", async ({ page }) => {
+  await ready(page, "/stock")
+  await page.locator("s-drop-zone input[type=file]").setInputFiles({ name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("sku,qty\nPP-MUG-SPK,11\nPP-MUG-SPK,12\nPP-BOWL-SRV,abc\n") })
+  await expect(page.getByLabel("Or edit the sheet here")).toHaveValue(/sku,qty/)
+  await page.getByRole("button", { name: "Plan the sync" }).click()
+  await expect(page.getByText(/appears twice/)).toBeVisible()
+  await expect(page.getByText(/quantity "abc" isn't a whole number/)).toBeVisible()
+})
+
+test("recovery: mark due as sent, move the clock, preview a message", async ({ page }) => {
+  await ready(page, "/recovery")
+  await page.getByRole("button", { name: "Back to the start" }).click()
+  await expect(page.getByText("Due now: 3")).toBeVisible()
+  await page.getByRole("button", { name: "Mark 3 due messages as sent (sandbox)" }).click()
+  await expect(page.getByText(/3 messages marked as sent in the sandbox\. Nothing left this page/)).toBeVisible()
+  await expect(page.getByText("Sent (sandbox): 6")).toBeVisible()
+  await page.getByRole("button", { name: "+3 hours" }).click()
+  await expect(page.getByText("Sat 13 Mar, 1:00 pm")).toBeVisible()
+  await page.getByRole("button", { name: /Preview WhatsApp: basket reminder template for Rohan Mistry/ }).click()
+  await expect(page.getByText(/Template basket_reminder \(en_GB, MARKETING\)/)).toBeVisible()
+  await expect(page.getByText(/Reply STOP to stop these messages/)).toBeVisible()
+  await page.getByRole("button", { name: "Close" }).click()
+  await expect(page.getByText(/Template basket_reminder/)).toBeHidden()
+})
+
+test("webhooks: a signed delivery is accepted, a tampered one gets 401, a retry is ignored", async ({ page }) => {
+  await ready(page, "/webhooks")
+  await page.getByRole("button", { name: "Sign and deliver (sandbox)" }).click()
+  await expect(page.getByText("HTTP 200")).toBeVisible()
+  await expect(page.getByLabel("Data request report")).toContainText("sbx-1002")
+  await page.getByLabel("Change the body after it is signed (a tampered delivery)").check()
+  await page.getByRole("button", { name: "Sign and deliver (sandbox)" }).click()
+  await expect(page.getByText("Rejected with 401, as Shopify requires")).toBeVisible()
+  await page.getByLabel("Change the body after it is signed (a tampered delivery)").uncheck()
+  await page.getByLabel("Deliver it twice with the same X-Shopify-Webhook-Id (a retry)").check()
+  await page.getByRole("button", { name: "Sign and deliver (sandbox)" }).click()
+  await expect(page.getByText("Duplicate ignored")).toBeVisible()
+})
+
+test("touch screens get 44px Polaris buttons", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "touch sizing only")
+  await ready(page, "/stock")
+  const h = await page.getByRole("button", { name: "Plan the sync" }).evaluate((el) => el.getBoundingClientRect().height)
+  expect(h).toBeGreaterThanOrEqual(44)
+})

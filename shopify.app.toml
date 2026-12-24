@@ -1,0 +1,17 @@
+# Tillroll: Shopify app configuration (unverified). Needs a Shopify Partner account and an app; `shopify app config link`
+# fills in client_id. application_url points at a deployment built with SHOPIFY_API_KEY set, which loads App Bridge.
+client_id = ""
+name = "Tillroll"
+application_url = "https://tillroll-shop-autopilot.vercel.app/descriptions"
+embedded = true
+
+[access_scopes]
+scopes = "read_products,write_products,read_inventory,write_inventory,read_locations,read_orders,read_customers"
+
+[webhooks]
+api_version = "2026-10"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "/api/webhooks"

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, monospace;
+  --color-ink: #1b1c19;
+  --color-muted: #55574f;
+  --color-paper: #f7f6f1;
+  --color-line: #dedcd2;
+  --color-sea: #1f5f4a;
+  --color-sea-50: #e8f1ed;
+  --color-receipt: #fffdf7;
+}
+
+/* Polaris web components come from Shopify's CDN (deferred). Until they are defined, keep them invisible so nothing
+   jumps; if the script never arrives, .no-polaris shows the plain content instead. */
+:not(:defined) { visibility: hidden; }
+.no-polaris :not(:defined) { visibility: visible; display: block; margin-block: .5rem; }
+
+@layer base {
+  html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  a { color: var(--color-sea); text-decoration: underline; text-underline-offset: 2px; }
+}
+
+@layer components {
+  .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1rem; }
+  .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .stack > *, .cols > * { min-width: 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  @media (min-width: 1024px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 640px) { .wrap { padding-inline: 1.5rem; } }
+  .skip-link { position: absolute; left: -999px; top: .5rem; z-index: 50; background: #fff; padding: .75rem 1rem; border-radius: .5rem; }
+  .skip-link:focus { left: .5rem; }
+  .site-header { position: sticky; top: 0; z-index: 30; background: rgb(247 246 241 / .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--color-line); }
+  .nav-strip { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: none; }
+  .nav-strip::-webkit-scrollbar { display: none; }
+  .nav-link { display: flex; align-items: center; min-height: 44px; padding-inline: .75rem; border-radius: .5rem; white-space: nowrap; color: var(--color-ink); text-decoration: none; font-weight: 500; }
+  .nav-link:hover { background: #ecebe3; }
+  .nav-link[aria-current="page"] { background: var(--color-sea-50); color: #174a39; font-weight: 650; }
+  .eyebrow { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-sea); font-weight: 500; }
+  .muted { color: var(--color-muted); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .5rem 1.1rem; border-radius: .6rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; }
+  .btn-primary { background: var(--color-sea); color: #fff; }
+  .btn-primary:hover { background: #174a39; }
+  .btn-outline { background: #fff; color: var(--color-ink); border-color: #c9c7bb; }
+  .btn-outline:hover { background: #f1f0ea; }
+  .pill { display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; background: #fdf0d5; color: #6b4300; border: 1px solid #f0d49b; white-space: nowrap; }
+  .receipt { background: var(--color-receipt); border: 1px solid var(--color-line); border-radius: .75rem; box-shadow: 0 1px 2px rgb(27 28 25 / .05); }
+  .mono { font-family: var(--font-mono); }
+  .diff { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-size: .95rem; }
+  .diff del { background: #fde8e6; color: #8c1d14; text-decoration: line-through; text-decoration-thickness: 1px; border-radius: .2em; padding: 0 .1em; }
+  .diff ins { background: #e3f3ea; color: #14532d; text-decoration: underline; text-decoration-color: #3f8f63; text-underline-offset: 3px; border-radius: .2em; padding: 0 .1em; }
+  .codeblock { font-family: var(--font-mono); font-size: .8rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; background: #23241f; color: #f3f2ea; border-radius: .6rem; padding: .85rem 1rem; max-height: 22rem; overflow: auto; }
+  .wa-bubble { background: #e7f8dc; border-radius: .75rem .75rem .75rem .2rem; padding: .75rem .9rem; color: #1b1c19; max-width: 26rem; }
+}
