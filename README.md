@@ -191,4 +191,16 @@ BASE_URL=https://tillroll-shop-autopilot.vercel.app pnpm test:e2e
   - The webhook processor (every branch), Sheets RS256 signing, the Resend and WhatsApp request bodies, and every API route.
 - **Playwright:** pages, 404, robots and sitemap; axe (WCAG 2.2 AA) on every page and on the review, plan, preview and webhook-result states; and the full flows for drafts and approval, sync with decisions, CSV upload, reminders and webhooks.
   - Local: 59 passed, 1 skipped (the touch-size test runs on mobile only).
-- **Lighthouse (mobile)** is listed in PROGRESS.md for each page.
+  - Live (https://tillroll-shop-autopilot.vercel.app, 24 Dec 2026): 59 passed, 1 skipped.
+- **Lighthouse (mobile, live, 24 Dec 2026):** performance / accessibility / best practices / SEO.
+
+  | Page | Scores |
+  |---|---|
+  | Home | 98 / 100 / 100 / 100 |
+  | Descriptions | 94–96 / 100 / 100 / 100 |
+  | Stock sync | 98 / 100 / 100 / 100 |
+  | Basket reminders | 92–93 / 100 / 100 / 100 |
+  | Webhooks | 99 / 100 / 100 / 100 |
+  | How it works | 100 / 100 / 100 / 100 |
+
+  Most of the blocking time is Shopify's Polaris script (about 175 KB compressed) parsing and upgrading its elements. The reminders page has the most elements, so it scores lowest.
